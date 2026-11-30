@@ -10,6 +10,7 @@
 
 ### Changed
 - zinit and its plugins live in `/opt/archminimal/plugins/zinit` (`$ARCHMINIMAL_PLUGINS`), outside home; machines without `/opt/archminimal` keep `~/.local/share/zinit`
+- Apache-2.0 license: LICENSE file, linked from the README
 
 ### Fixed
 - `gwip` no longer skips the gitleaks secret scan
