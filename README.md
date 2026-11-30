@@ -191,3 +191,7 @@ The old `.zshrc` (3,334 lines, 158 KB) had:
   `man='tldr'` (real man pages unreachable). Removed; use `rg`, `fd`, `tl` directly.
 - Smaller: a PATH entry pointing at a file, the obsolete `reattach-to-user-namespace` tmux wrapper,
   `ENABLE_CORRECTION` prompts, the `virtualenvwrapper` plugin.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
