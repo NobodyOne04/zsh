@@ -65,7 +65,9 @@ zsh -ic '@zinit-scheduler burst >/dev/null 2>&1; whence -w gst gbclean'   # see 
    terminal. Run it again before suspecting the config.
 5. **atuin session id** is made in `40-tools.zsh` (UUIDv7, no process). If atuin history breaks after an atuin
    upgrade, check `atuin uuid`'s format against that block first.
-6. Hooks: `core.hooksPath` is global, so a repo using the pre-commit framework needs
+6. **Ghostty's integration starts at the first prompt.** `zsh -ic` never shows its hooks or `ssh` / `sudo`
+   functions: check in a real terminal.
+7. Hooks: `core.hooksPath` is global, so a repo using the pre-commit framework needs
    `git config --local core.hooksPath .git/hooks` (README explains).
 
 ## Workflow

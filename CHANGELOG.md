@@ -13,6 +13,7 @@
 - Apache-2.0 license: LICENSE file, linked from the README
 
 ### Fixed
+- `reload` keeps Ghostty's shell integration (command marks, folder tracking, `ssh` / `sudo` wrappers)
 - `gwip` no longer skips the gitleaks secret scan
 - `dprune` asks before pruning and keeps volumes; `dprune-all` is the full wipe, also asking
 - `gbclean` also offers to delete branches that were squash-merged on GitHub
