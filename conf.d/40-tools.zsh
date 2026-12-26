@@ -40,6 +40,12 @@ _cached_source atuin   atuin init zsh --disable-up-arrow  # Ctrl-R: atuin histor
 _cached_source direnv  direnv hook zsh                 # per-project .envrc
 _cached_source mise    mise activate zsh               # runtime versions (if you use mise)
 
+# Ghostty injects its integration only into the shell it starts itself, so `reload` (exec zsh) lost it.
+# Loading it twice is a no-op. Not in tmux: it owns the title, and the ssh/sudo wrappers are for xterm-ghostty.
+if [[ $TERM == xterm-ghostty && -z $TMUX && -r $GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration ]]; then
+  source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
+fi
+
 _cached_completion kubectl kubectl completion zsh
 _cached_completion helm    helm completion zsh
 _cached_completion gh      gh completion -s zsh

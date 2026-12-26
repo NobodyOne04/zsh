@@ -87,6 +87,9 @@ The same look as on the Mac: Powerlevel10k "classic", two lines, slanted segment
 **Everyday:** `ls` `ll` `lt` (eza), `g` (lazygit), `v` (nvim), `b` (bat), `tl` (tldr), `htop` (btop), `..` `...`,
 `-` (previous dir), `reload`, `path`, `please` (rerun last command with sudo).
 
+In Ghostty, its shell integration survives `reload`. It is off inside tmux, so finished-command alerts and
+the `ssh` / `sudo` wrappers work only in a direct Ghostty shell.
+
 | Helper | Does |
 |---|---|
 | `mkcd dir` | create and enter |
