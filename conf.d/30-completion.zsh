@@ -4,8 +4,11 @@
 autoload -Uz compinit
 _zcomp=$ZINIT[ZCOMPDUMP_PATH]
 if [[ -n $_zcomp(#qN.mh+24) || ! -f $_zcomp ]]; then
-  compinit -i -d "$_zcomp"
-  { zcompile "$_zcomp" } &!
+  # compinit leaves an unchanged dump's date alone: touch it, or every shell repeats the full check
+  if compinit -i -d "$_zcomp"; then
+    if [[ $_zcomp.zwc -nt $_zcomp ]]; then command touch -c "$_zcomp" "$_zcomp.zwc" 2>/dev/null
+    else command touch -c "$_zcomp" 2>/dev/null; { zcompile "$_zcomp" } &!; fi
+  fi
 else
   compinit -C -d "$_zcomp"
 fi

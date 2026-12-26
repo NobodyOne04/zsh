@@ -14,6 +14,12 @@
 
 ### Fixed
 - `reload` keeps Ghostty's shell integration (command marks, folder tracking, `ssh` / `sudo` wrappers)
+- `env-encrypt` and `secret-add` write to a temporary file first: a failed `sops`, a full disk or Ctrl-D no longer empties what was there
+- `make link` makes the old `~/.zshrc` readable by you only before backing it up, and leaves it in place if copying its credentials fails; it says "copied", as the backup keeps them
+- Completion's daily check runs once a day again, not in every shell once the dump is a day old
+- A tool whose `init` fails no longer replaces its working cache; shells starting together don't share a temporary file
+- `make age-key` fails when no key was made, instead of printing "created"
+- `make test`: regression tests for the above, also in CI
 - `gwip` no longer skips the gitleaks secret scan
 - `dprune` asks before pruning and keeps volumes; `dprune-all` is the full wipe, also asking
 - `gbclean` also offers to delete branches that were squash-merged on GitHub

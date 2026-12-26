@@ -59,12 +59,20 @@ zbench() {
 # secret-add NAME: store a credential in the git-ignored secrets file
 # (prompted without echo, never in history or in this repo)
 secret-add() {
-  local name=$1 file=${ZSH_SECRETS_FILE:-$XDG_CONFIG_HOME/zsh/secrets.zsh} value
+  local name=$1 file=${ZSH_SECRETS_FILE:-$XDG_CONFIG_HOME/zsh/secrets.zsh} value tmp line
   [[ $name == [A-Z_][A-Z0-9_]# ]] || { print -u2 "usage: secret-add NAME (UPPER_CASE)"; return 1 }
-  read -rs "value?$name: "; echo
-  mkdir -p "${file:h}"; touch "$file"; chmod 600 "$file"
-  sed -i.bak "/^export $name=/d" "$file" && rm -f "$file.bak"
-  print -r -- "export $name=${(qq)value}" >> "$file"
+  IFS= read -rs "value?$name: " || { print -u2 "\nsecret-add: cancelled, nothing changed"; return 1 }
+  echo
+  file=${file:A}   # a symlinked secrets file stays a symlink
+  [[ ! -d $file ]] || { print -u2 "secret-add: $file is a folder"; return 1 }
+  line="export $name=${(qq)value}"
+  command mkdir -p "${file:h}" && tmp=$(mktemp "$file.XXXXXX") || return 1   # mktemp: mode 600
+  {
+    { [[ ! -e $file ]] || awk -v p="export $name=" 'index($0, p) != 1' "$file" >| "$tmp" } &&
+      print -r -- "$line" >> "$tmp" && [[ $(tail -n 1 "$tmp") == "$line" ]] &&   # print hides a full disk
+      command mv -f "$tmp" "$file" ||
+      { print -u2 "secret-add: could not write $file, nothing changed"; return 1 }
+  } always { command rm -f "$tmp" }
   export "$name=$value"
   print -P "%F{cyan}›%f $name saved to ${file/#$HOME/~} (mode 600)"
 }
@@ -80,11 +88,19 @@ envinit() {
 # env-encrypt [file]: encrypt .env into .env.sops with your age key (make -C <zsh repo> age-key).
 # .env.sops can be committed; delete the plain .env afterwards if you like.
 env-encrypt() {
-  local src=${1:-.env} key=${SOPS_AGE_KEY_FILE:-$XDG_CONFIG_HOME/sops/age/keys.txt}
+  local src=${1:-.env} key=${SOPS_AGE_KEY_FILE:-$XDG_CONFIG_HOME/sops/age/keys.txt} out=$PWD/.env.sops pub tmp
   [[ -f $src ]] || { print -u2 "no $src here"; return 1 }
   [[ -f $key ]] || { print -u2 "no age key at $key: run 'make -C $ZSH_CONFIG_DIR age-key' first"; return 1 }
-  sops encrypt --age "$(age-keygen -y "$key")" --input-type dotenv --output-type dotenv "$src" >| .env.sops &&
-    print -P "%F{cyan}›%f $src -> .env.sops (commit .env.sops; $src stays git-ignored)"
+  pub=$(age-keygen -y "$key") && [[ -n $pub ]] || { print -u2 "env-encrypt: cannot read the public key of $key"; return 1 }
+  out=${out:A}
+  [[ ! -d $out ]] || { print -u2 "env-encrypt: $out is a folder"; return 1 }
+  tmp=$(mktemp "$out.XXXXXX") || return 1
+  # into a temporary file first: a failed or interrupted sops must not empty the existing .env.sops
+  {
+    sops encrypt --age "$pub" --input-type dotenv --output-type dotenv "$src" >| "$tmp" && [[ -s $tmp ]] &&
+      command mv -f "$tmp" "$out" || { print -u2 "env-encrypt: failed, .env.sops not changed"; return 1 }
+  } always { command rm -f "$tmp" }
+  print -P "%F{cyan}›%f $src -> .env.sops (commit .env.sops; $src stays git-ignored)"
 }
 
 # env-edit: edit .env.sops decrypted in $EDITOR; it is re-encrypted on save

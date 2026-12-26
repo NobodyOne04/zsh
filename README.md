@@ -13,7 +13,7 @@ backgrounds). Works on Arch Linux and macOS.
 
 ```bash
 git clone git@github.com:NobodyOne04/zsh.git ~/projects/zsh && cd ~/projects/zsh
-make install     # shell tools + link ~/.zshrc and the other configs (old files backed up, secrets moved out)
+make install     # shell tools + link ~/.zshrc and the other configs (old files backed up, secrets copied out)
 make age-key     # once: your key for encrypted .env.sops files (back it up!)
 make devops      # optional: kubectl, helm, k9s, terraform, aws, docker, yq
 make chsh        # Arch: make zsh your login shell
@@ -168,14 +168,15 @@ global gitleaks hook, so add gitleaks to its `.pre-commit-config.yaml`).
 |---|---|
 | `make install` | `deps` + `link` |
 | `make deps` / `devops` | shell tools / devops tools (pacman or brew) |
-| `make link` / `unlink` | link all configs (backups + secret migration) / restore the backups |
+| `make link` / `unlink` | link all configs (backups + secrets copied out) / restore the backups |
 | `make status` | which configs are linked |
 | `make age-key` | create your age key for `.env.sops` (once) |
-| `make secrets FILE=…` | move credentials from any old file into the secrets file |
+| `make secrets FILE=…` | copy credentials from any old file into the secrets file (the old file keeps them, readable by you only) |
 | `make chsh` | zsh as login shell |
 | `make update` | update zinit and plugins, rebuild caches |
 | `make lint` | syntax-check everything (what CI runs on every PR) |
-| `make check` | `lint`, then fail if interactive startup prints anything |
+| `make test` | regression tests in a temporary home (CI runs these too) |
+| `make check` | `lint` and `test`, then fail if interactive startup prints anything |
 | `make bench` | time 10 startups |
 | `make clean` | drop generated caches (rebuilt automatically) |
 

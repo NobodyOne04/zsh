@@ -1,16 +1,27 @@
 # Tool integrations. `eval "$(tool init zsh)"` starts a process every shell;
 # instead the output is cached and regenerated only when the tool changes.
 
+# _cache_publish <file> <command…>: replace <file> (and its .zwc) with the command's output, only if
+# the command succeeds and prints valid zsh. Built in a private folder, so parallel shells don't mix.
+_cache_publish() {
+  local file=$1 dir; shift
+  dir=$(mktemp -d "$ZSH_CACHE_DIR/.new.XXXXXX" 2>/dev/null) || return 1
+  local new=$dir/${file:t}
+  { {
+    "$@" >| "$new" && [[ -s $new ]] && zcompile "$new" &&
+      command rm -f "$file.zwc" && command mv -f "$new" "$file" && command mv -f "$new.zwc" "$file.zwc"
+  } always { command rm -rf "$dir" } } 2>/dev/null
+}
+
 # _cached_source <name> <command…>
 _cached_source() {
   local name=$1; shift
   (( $+commands[$1] )) || return 0
   local cache=$ZSH_CACHE_DIR/$name.zsh
   if [[ ! -s $cache || $commands[$1] -nt $cache ]]; then
-    "$@" >| "$cache" 2>/dev/null
-    zcompile "$cache" 2>/dev/null
+    _cache_publish "$cache" "$@"   # failed: keep the old cache, try again in the next shell
   fi
-  source "$cache"
+  [[ ! -s $cache ]] || source "$cache"
 }
 
 # _cached_completion <cmd> <command…>: writes _<cmd> into the completions dir
@@ -20,7 +31,7 @@ _cached_completion() {
   (( $+commands[$cmd] )) || return 0
   local file=$ZSH_CACHE_DIR/completions/_$cmd
   [[ -s $file && ! $commands[$cmd] -nt $file ]] && return 0
-  { "$@" >| "$file.tmp" 2>/dev/null && mv -f "$file.tmp" "$file" } &!
+  { _cache_publish "$file" "$@" } &!
 }
 
 _cached_source zoxide  zoxide init zsh                 # z <dir>, zi (interactive)
