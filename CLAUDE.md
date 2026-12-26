@@ -45,7 +45,8 @@ with it. `~/.zshrc` is a symlink to `zshrc` here; edit this repo, never the link
 
 ```sh
 make lint                       # zsh -n on everything + git/direnv/hooks parse (CI runs this)
-make check                      # lint + interactive startup must print nothing
+make test                       # regression tests: temporary home, fake sops/age (CI runs this)
+make check                      # lint + test + interactive startup must print nothing
 make bench                      # 10 startups in ms
 zsh -ic 'whence -w mkcd'        # a fresh interactive shell
 zsh -ic '@zinit-scheduler burst >/dev/null 2>&1; whence -w gst gbclean'   # see gotcha 1

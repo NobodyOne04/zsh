@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # link.sh link|unlink|status: put this repo's configs in place as symlinks.
 # An existing file is moved to <file>.bak-<date> first; `unlink` restores the
-# newest backup. The old ~/.zshrc's credentials are moved to the secrets file.
+# newest backup. The old ~/.zshrc's credentials are copied to the secrets file.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,9 +27,10 @@ do_link() {
   fi
   mkdir -p "$(dirname "$dst")"
   if [[ -e $dst || -L $dst ]]; then
+    # before the move: if it fails, ~/.zshrc is still in place
+    if [[ $1 == zshrc ]]; then "$repo/scripts/migrate-secrets.sh" "$dst"; fi
     mv "$dst" "$dst.bak-$stamp"
     echo "  backup  ${dst/#$HOME/\~} -> ${dst/#$HOME/\~}.bak-$stamp"
-    [[ $1 == zshrc ]] && "$repo/scripts/migrate-secrets.sh" "$dst.bak-$stamp"
   fi
   ln -s "$src" "$dst"
   echo "  linked  ${dst/#$HOME/\~}"
